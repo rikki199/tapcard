@@ -4,8 +4,6 @@
     <string name="hce_description">Tap Card: share your contact card by tapping phones</string>
     <!-- Where the Tap Card website is hosted (GitHub Pages). A tap sends a link here. -->
     <string name="default_web_address" translatable="false">rikki199.github.io/tapcard/</string>
-    <!-- Booking page for test drives, filled in once if the owner has none yet. -->
-    <string name="default_test_drive" translatable="false">https://services.bookio.com/auto-impex-trnava/</string>
     <string name="tile_label">Tap phones</string>
     <string name="shortcut_tap">Tap phones</string>
     <string name="shortcut_qr">Show QR</string>

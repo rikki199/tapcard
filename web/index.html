@@ -876,14 +876,6 @@
 
   if (location.protocol === "file:" && !native) $("hostNote").hidden = false;
 
-  // Fill in this build's test-drive booking page once, if the owner has none (and never again after).
-  try {
-    if (native && native.defaultTestDrive && !localStorage.getItem("tapcard.tdDefaulted")) {
-      if (!form.elements.td.value.trim()) form.elements.td.value = native.defaultTestDrive();
-      localStorage.setItem("tapcard.tdDefaulted", "1");
-    }
-  } catch {}
-
   // ---------- tabs: Share / Edit / Settings ----------
   const PANE_TITLES = { paneShare: "Tap Card", paneEdit: "Edit card", paneSettings: "Settings" };
   function showPane(id) {

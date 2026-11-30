@@ -64,6 +64,9 @@ Rationale: the owner tests on real phones; everything that can be checked before
 
 ## Release Workflow
 
+- Releases happen only when the owner says "ok". Until then, changes are prepared, tested and shown
+  to the owner (screenshots or a short list), then published together as one version, so the app
+  updates once per batch.
 - Every user-visible change bumps `versionCode` and `versionName` in `android/app/build.gradle.kts`
   and the cache name in `web/sw.js`.
 - Pushing to `main` builds the app, publishes `tapcard.apk` and `version.json` as the latest GitHub
@@ -81,4 +84,4 @@ Rationale: the owner tests on real phones; everything that can be checked before
   PATCH for wording only.
 - Every release review checks Principle V before the release is announced to the owner.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
+**Version**: 1.1.0 | **Ratified**: 2026-11-30 | **Last Amended**: 2026-11-30
