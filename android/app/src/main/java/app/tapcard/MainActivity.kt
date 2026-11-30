@@ -313,6 +313,18 @@ class MainActivity : Activity() {
             }.start()
         }
 
+        /**
+         * Durable copy of the page's saved data (card details and settings). The WebView's own storage
+         * can be lost on some phones; Android's app storage survives updates and is in Android's backup.
+         */
+        @JavascriptInterface
+        fun saveBackup(json: String) {
+            getSharedPreferences("tapcard", MODE_PRIVATE).edit().putString("pageBackup", json).apply()
+        }
+
+        @JavascriptInterface
+        fun loadBackup(): String = getSharedPreferences("tapcard", MODE_PRIVATE).getString("pageBackup", "") ?: ""
+
         @JavascriptInterface
         fun appVersion(): String =
             runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""

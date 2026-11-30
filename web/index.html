@@ -186,6 +186,7 @@
   .note { font-size: 13px; color: var(--muted); margin: 10px 6px 0; }
   .pad { padding: 14px 16px; }
   .pad .flabel { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  #restoreLink { width: 100%; border: 0; padding: 2px 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; }
   .fixedval { font-size: 17px; color: var(--text); overflow-wrap: anywhere; user-select: text; }
   .pad > label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
 
@@ -511,6 +512,18 @@
         </div>
       </section>
 
+      <section class="group" id="restoreBox">
+        <h2>Restore</h2>
+        <div class="list">
+          <div class="pad">
+            <span class="flabel">Card link</span>
+            <input id="restoreLink" type="url" inputmode="url" placeholder="https://rikki199.github.io/tapcard/#c=…">
+          </div>
+          <button class="rowbtn" id="restoreBtn" type="button">Load card from link</button>
+        </div>
+        <p class="note">Every link to your card (for example one you sent by WhatsApp or email) holds your card details. Paste it here to fill in the form again.</p>
+      </section>
+
       <section class="group">
         <h2>Your link</h2>
         <div class="list">
@@ -621,7 +634,7 @@
   }
   darkQuery.addEventListener?.("change", applyTheme);
   for (const b of document.querySelectorAll(".themes button"))
-    b.addEventListener("click", () => { try { localStorage.setItem(THEME_KEY, b.dataset.theme); } catch {} applyTheme(); });
+    b.addEventListener("click", () => { try { localStorage.setItem(THEME_KEY, b.dataset.theme); } catch {} applyTheme(); backupAll(); });
   applyTheme();
 
   if ("serviceWorker" in navigator && location.protocol !== "file:" && !native) {
@@ -871,6 +884,28 @@
   const read = () => Object.fromEntries(FORM_KEYS.map(k => [k, fieldValue(form.elements[k])]));
   // The card as it goes out right now, in the chosen language.
   const cur = () => forLang(read());
+  // ---------- durable backup (Android app) ----------
+  // Everything the page saves ("tapcard.*" keys) is copied into Android's app storage, and restored
+  // from there if the page's own storage comes back empty.
+  const hasCardData = (p) => !!p && Object.entries(p).some(([k, v]) => k !== "c" && k !== "wa" && String(v || "").trim());
+  function backupAll() {
+    if (!native || !native.saveBackup) return;
+    try {
+      const all = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("tapcard.")) all[k] = localStorage.getItem(k); }
+      if (hasCardData(JSON.parse(all[STORE] || "null"))) native.saveBackup(JSON.stringify(all));
+    } catch {}
+  }
+  try {
+    if (native && native.loadBackup && !hasCardData(JSON.parse(localStorage.getItem(STORE) || "null"))) {
+      const bk = JSON.parse(native.loadBackup() || "{}");
+      if (hasCardData(JSON.parse(bk[STORE] || "null"))) {
+        for (const [k, v] of Object.entries(bk)) if (k.startsWith("tapcard.")) localStorage.setItem(k, v);
+        applyTheme();
+      }
+    }
+  } catch {}
+
   try { const saved = JSON.parse(localStorage.getItem(STORE) || "null");
     if (saved) FORM_KEYS.forEach(k => { if (saved[k] == null) return; const el = form.elements[k];
       if (el.type === "checkbox") el.checked = saved[k] === "1"; else el.value = saved[k]; });
@@ -897,8 +932,10 @@
 
   function status(msg, ok = true) { const s = $("status"); s.textContent = msg; s.style.color = ok ? "var(--ok)" : "var(--warn)"; }
 
-  function update() {
-    try { localStorage.setItem(STORE, JSON.stringify(read())); } catch {}
+  function update(ev) {
+    // Save only what the person typed: an empty form on start-up must never overwrite saved details.
+    const raw = read(), userEdit = !!(ev && ev.type === "input");
+    if (userEdit || hasCardData(raw)) { try { localStorage.setItem(STORE, JSON.stringify(raw)); } catch {} backupAll(); }
     const p = cur();
     if (p.i && !(p.i in photoCache)) loadPhoto(p.i).then((d) => { if (d) update(); });
     for (const b of document.querySelectorAll(".langs button")) b.setAttribute("aria-pressed", String(b.dataset.l === p.l));
@@ -925,6 +962,22 @@
     for (const b of document.querySelectorAll(".sw")) b.setAttribute("aria-pressed", String(b.dataset.c === colour));
   }
   form.addEventListener("input", update);
+
+  // Fill the form from a card link. Only fields the link contains are changed.
+  $("restoreBtn").addEventListener("click", () => {
+    const raw = $("restoreLink").value.trim(), i = raw.indexOf("#c=");
+    const card = i >= 0 ? decode(raw.slice(i)) : null;
+    if (!card || !hasCardData(card)) { status("That doesn't look like a card link. Copy the whole link, including the part after #c=.", false); return; }
+    const sk = card.l === "sk", slot = { t: sk ? "ts" : "t", b: sk ? "bs" : "b", a: sk ? "as" : "a", h: sk ? "hs" : "h" };
+    for (const [k, v] of Object.entries(card)) {
+      const el = form.elements[slot[k] || k]; if (!el || k === "l") continue;
+      if (el.type === "checkbox") el.checked = v === "1"; else el.value = v;
+    }
+    update({ type: "input" });
+    $("restoreLink").value = "";
+    status(`Card loaded${sk ? " (Slovak details)" : card.l === "en" ? " (English details)" : ""}. Check it on Edit.`);
+    showPane("paneEdit");
+  });
   for (const b of document.querySelectorAll(".langs button"))
     b.addEventListener("click", () => { try { localStorage.setItem(LANG_KEY, b.dataset.l); } catch {} update(); });
   // Colour presets set the colour field.
@@ -1084,7 +1137,7 @@
   if (native && native.checkForUpdate) {
     $("updBox").hidden = false;
     $("updAuto").checked = autoUpdate();
-    $("updAuto").addEventListener("change", () => { try { localStorage.setItem(AUTO_KEY, $("updAuto").checked ? "1" : "0"); } catch {} });
+    $("updAuto").addEventListener("change", () => { try { localStorage.setItem(AUTO_KEY, $("updAuto").checked ? "1" : "0"); } catch {} backupAll(); });
     $("updBtn").addEventListener("click", () => { $("updText").textContent = "Starting update…"; native.installUpdate(); });
     $("updCheck").addEventListener("click", () => { $("updText").textContent = "Checking for updates…"; native.checkForUpdate(); });
     native.checkForUpdate();
