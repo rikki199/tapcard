@@ -534,6 +534,7 @@
           <a class="rowbtn btn" id="openBtn" target="_blank" rel="noopener">Open my card page</a>
         </div>
         <p class="note" id="nfcNote"></p>
+        <p class="note" id="pubNote" hidden></p>
       </section>
     </section>
   </div>
@@ -1031,14 +1032,15 @@
     $("nfcBtn").hidden = $("qrBtn").hidden = true; // tag writing and file downloads are for the website
     $("vcfBtn").textContent = "Save to my contacts";
     $("nfcBtn").hidden = true;
-    $("pubBox").hidden = false;
     $("modeBox").hidden = false;
     for (const r of document.querySelectorAll('input[name="tapmode"]')) {
       r.checked = r.value === tapMode();
       r.addEventListener("change", () => { try { localStorage.setItem(MODE_KEY, r.value); } catch {} update(); });
     }
     // Show the fixed card website (read-only); an address saved by older versions is no longer used.
-    $("pubFixed").textContent = (publicBase() || "").replace(/^https:\/\//, "");
+    const site = (publicBase() || "").replace(/^https:\/\//, "");
+    $("pubFixed").textContent = site;
+    if (site) { $("pubNote").textContent = "Card website: " + site; $("pubNote").hidden = false; }
     try { localStorage.removeItem("tapcard.publicUrl"); } catch {}
     const ver = native.appVersion ? native.appVersion() : "";
     if (ver) { $("tapVer").textContent = "Tap Card " + ver; $("appVer").textContent = "Tap Card for Android " + ver; $("appVer").hidden = false; }
