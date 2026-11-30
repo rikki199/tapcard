@@ -306,6 +306,10 @@ class MainActivity : Activity() {
         fun appVersion(): String =
             runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
 
+        /** Test-drive booking page for this build, filled in once if the person has none. */
+        @JavascriptInterface
+        fun defaultTestDrive(): String = getString(R.string.default_test_drive)
+
         /** The Tap Card website for this build, used until the person sets their own. */
         @JavascriptInterface
         fun defaultWebAddress(): String = getString(R.string.default_web_address)
