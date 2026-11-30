@@ -37,6 +37,14 @@ class MainActivity : Activity() {
     private lateinit var web: WebView
     private val nfc: NfcAdapter? by lazy { NfcAdapter.getDefaultAdapter(this) }
     private var tapMode = false
+    private var pageReady = false
+    /** "tap" or "qr" when opened from the Quick Settings tile or an app-icon shortcut. */
+    private var pendingStart: String? = null
+
+    companion object {
+        const val ACTION_TAP = "app.tapcard.TAP"
+        const val ACTION_QR = "app.tapcard.QR"
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -46,6 +54,7 @@ class MainActivity : Activity() {
             settings.domStorageEnabled = true
             addJavascriptInterface(Bridge(), "TapCardNative")
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String) { pageReady = true; runPendingStart() }
                 override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                     val url = request.url
                     if (url.scheme == "file") return false // the app's own pages
@@ -62,8 +71,30 @@ class MainActivity : Activity() {
             insets
         }
         setContentView(web)
+        rememberStart(intent)
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl("file:///android_asset/index.html")
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        rememberStart(intent); runPendingStart()
+    }
+
+    private fun rememberStart(intent: Intent?) {
+        pendingStart = when (intent?.action) { ACTION_TAP -> "tap"; ACTION_QR -> "qr"; else -> pendingStart }
+    }
+
+    private fun runPendingStart() {
+        val what = pendingStart ?: return
+        if (!pageReady) return
+        pendingStart = null
+        web.evaluateJavascript("window.tapcardStart && window.tapcardStart('$what')", null)
+    }
+
+    /** Sends an update status to the page (see tapcardOnUpdate in index.html). */
+    private fun updateStatus(json: JSONObject) = web.post {
+        web.evaluateJavascript("window.tapcardOnUpdate && window.tapcardOnUpdate(${JSONObject.quote(json.toString())})", null)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -228,6 +259,47 @@ class MainActivity : Activity() {
                 @Suppress("DEPRECATION")
                 window.decorView.systemUiVisibility = flags
             }
+        }
+
+        /** Looks for a newer version on GitHub; answers through tapcardOnUpdate. */
+        @JavascriptInterface
+        fun checkForUpdate() {
+            Thread {
+                val latest = Updater.latest()
+                val current = Updater.currentCode(this@MainActivity)
+                updateStatus(JSONObject().apply {
+                    when {
+                        latest == null -> put("state", "offline")
+                        latest.code > current -> put("state", "available").put("version", latest.name)
+                        else -> put("state", "current")
+                    }
+                })
+            }.start()
+        }
+
+        /** Downloads and installs the newest version. Progress goes to tapcardOnUpdate. */
+        @JavascriptInterface
+        fun installUpdate() {
+            if (Build.VERSION.SDK_INT >= 26 && !packageManager.canRequestPackageInstalls()) {
+                updateStatus(JSONObject().put("state", "needsPermission"))
+                runOnUiThread {
+                    runCatching { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+                }
+                return
+            }
+            Thread {
+                try {
+                    val latest = Updater.latest() ?: throw IllegalStateException("offline")
+                    if (latest.code <= Updater.currentCode(this@MainActivity)) { updateStatus(JSONObject().put("state", "current")); return@Thread }
+                    val file = Updater.download(this@MainActivity, latest.apk) { pct ->
+                        updateStatus(JSONObject().put("state", "downloading").put("percent", pct))
+                    }
+                    updateStatus(JSONObject().put("state", "installing").put("version", latest.name))
+                    Updater.install(this@MainActivity, file)
+                } catch (e: Exception) {
+                    updateStatus(JSONObject().put("state", "error").put("message", e.message ?: e.javaClass.simpleName))
+                }
+            }.start()
         }
 
         @JavascriptInterface

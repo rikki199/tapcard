@@ -77,7 +77,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk tapcard.apk
-          gh release create "build-${{ github.run_number }}" tapcard.apk \
+          # version.json lets the app find out that a newer version exists (see Updater.kt).
+          TAG="build-${{ github.run_number }}"
+          CODE=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts)
+          NAME=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts)
+          printf '{"versionCode": %s, "versionName": "%s", "apk": "https://github.com/%s/releases/download/%s/tapcard.apk"}\n' \
+            "$CODE" "$NAME" "${{ github.repository }}" "$TAG" > version.json
+          cat version.json
+          gh release create "$TAG" tapcard.apk version.json \
             --title "Tap Card for Android (build ${{ github.run_number }})" \
             --notes "Download tapcard.apk on your Android phone and open it to install. Android will ask you to allow installs from your browser once." \
             --latest

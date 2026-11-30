@@ -200,9 +200,10 @@
   .vhead h3 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15; }
   .vhead .role { margin: 6px 0 0; font-size: 15px; opacity: .85; }
   .vhead .bio { margin: 12px auto 0; font-size: 15px; opacity: .9; max-width: 34ch; }
-  .quick { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; padding: 0 16px; margin-top: -26px; position: relative; }
-  .quick a { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 66px; color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600; }
-  .quick a span.b { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: var(--surface);
+  .quick { display: grid; justify-content: center; gap: 6px;
+    padding: 0 10px; margin-top: -26px; position: relative; }
+  .quick a { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; text-align: center; font-size: 11.5px !important; color: var(--text); text-decoration: none; font-size: 12px; font-weight: 600; }
+  .quick a span.b { width: min(54px, 100%); height: auto; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; background: var(--surface);
     color: var(--cc-ink, var(--text)); box-shadow: 0 10px 24px -12px rgba(0,0,0,.35), 0 0 0 1px var(--line); transition: transform .15s ease; }
   .quick a:active span.b { transform: scale(.94); }
   .vrows { list-style: none; margin: 20px 16px 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); overflow: hidden; }
@@ -222,6 +223,29 @@
   .vcard.inline .vhead { padding-top: 28px; }
   .vcard.inline .savebar { position: static; background: none; padding: 16px; }
   .vcard.inline .vrows { margin-top: 18px; }
+  .vlogo { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 6px 14px; margin: 0 auto 16px;
+    border-radius: 12px; background: #fff; box-shadow: 0 8px 20px -12px rgba(0,0,0,.5); }
+  .vlogo img { height: 26px; width: auto; max-width: 160px; display: block; }
+  .hero .hlogo { height: 18px; width: auto; max-width: 90px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+  .tdbtn { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 16px 0; padding: 15px; border-radius: 18px;
+    background: var(--surface); border: 1.5px solid var(--cc-ink, var(--text)); color: var(--cc-ink, var(--text)); font-weight: 700; font-size: 16px; text-decoration: none; }
+  .lead { margin: 16px 16px 0; padding: 16px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; gap: 10px; }
+  .lead h4 { margin: 0; font-size: 18px; font-weight: 760; letter-spacing: -.01em; }
+  .lead > p { margin: -6px 0 2px; color: var(--muted); font-size: 14px; }
+  .lead input, .lead textarea { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 16px; resize: none; }
+  .lead input:focus, .lead textarea:focus { outline: 2px solid var(--cc-ink, var(--brand)); outline-offset: -1px; }
+  .lead .lerr { margin: 0; color: var(--warn); font-size: 13.5px; font-weight: 600; }
+  .lbtns { display: grid; gap: 8px; }
+  .lbtns button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; border-radius: 999px; border: 0; font-weight: 700; font-size: 15px;
+    background: var(--cc); color: var(--on); }
+  .lbtns button + button { background: var(--surface-2); color: var(--text); }
+  .updrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 600; }
+  .updrow span { flex: 1 1 160px; }
+  .updbtn { border: 0; border-radius: 999px; padding: 9px 18px; font-weight: 700; background: var(--text); color: var(--bg); }
+  .field.check { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
+  .field.check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand); flex: none; }
+  .field.check span { font-size: 13px; color: var(--muted); }
+  .field.check b { display: block; font-size: 16px; color: var(--text); font-weight: 600; }
   .foot { text-align: center; margin: 22px 0 0; font-size: 13px; }
   .foot a { color: var(--muted); }
   .empty { color: var(--muted); text-align: center; padding: 34px 16px; }
@@ -272,6 +296,11 @@
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><path d="M17.3 6.7h.01"/></symbol>
   <symbol id="i-pin" viewBox="0 0 24 24"><path d="M19.5 10c0 5.5-7.5 11.5-7.5 11.5S4.5 15.5 4.5 10a7.5 7.5 0 0 1 15 0z"/><circle cx="12" cy="10" r="2.8"/></symbol>
   <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 14.5a2.5 2.5 0 0 1-2.5 2.5H8l-5 4V5.5A2.5 2.5 0 0 1 5.5 3h13A2.5 2.5 0 0 1 21 5.5z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 8.6c.2-.5.5-.6.8-.6h.5c.2 0 .4.1.5.4l.7 1.6c.1.3 0 .5-.1.7l-.5.6c.6 1.2 1.6 2.2 2.8 2.8l.6-.5c.2-.2.5-.2.7-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.1.6-.6.8-1 .5-2.9.1-4.6-1.6S8.5 9.6 9 8.6z"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24"><path d="M3.5 11 20.5 3.5 13 20.5l-2.2-7.3z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v5l3.2 2"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16.5h14M3.5 16.5v-3.2l2-5A2 2 0 0 1 7.4 7h9.2a2 2 0 0 1 1.9 1.3l2 5v3.2"/><path d="M3.5 13.3h17"/><circle cx="7.5" cy="16.5" r="1.8"/><circle cx="16.5" cy="16.5" r="1.8"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5L3 9.5z"/></symbol>
   <symbol id="i-add" viewBox="0 0 24 24"><path d="M15.5 20.5v-1.5a4 4 0 0 0-4-4h-5a4 4 0 0 0-4 4v1.5"/><circle cx="9" cy="7.5" r="4"/><path d="M19.5 8v6M22.5 11h-6"/></symbol>
 </svg>
 
@@ -367,23 +396,32 @@
           <h2>Contact</h2>
           <div class="list">
             <div class="field"><label for="p">Phone</label><input id="p" name="p" type="tel" autocomplete="tel" placeholder="+421 900 000 000"></div>
+            <label class="field check"><input type="checkbox" id="wa" name="wa" value="1"><span><b>WhatsApp on this number</b>Adds a WhatsApp button to your card</span></label>
             <div class="field"><label for="e">Email</label><input id="e" name="e" type="email" autocomplete="email" placeholder="jane@acme.com"></div>
             <div class="two">
               <div class="field"><label for="as">Adresa 🇸🇰</label><input id="as" name="as" placeholder="Bratislava, Slovensko"></div>
               <div class="field"><label for="a">Address 🇬🇧</label><input id="a" name="a" autocomplete="street-address" placeholder="Bratislava, Slovakia"></div>
             </div>
+            <div class="two">
+              <div class="field"><label for="hs">Otváracie hodiny 🇸🇰</label><input id="hs" name="hs" placeholder="Po–Pi 8:00–18:00, So 9:00–12:00"></div>
+              <div class="field"><label for="h">Opening hours 🇬🇧</label><input id="h" name="h" placeholder="Mon–Fri 8am–6pm, Sat 9am–12pm"></div>
+            </div>
           </div>
         </section>
 
         <section class="group">
-          <h2>Web &amp; social</h2>
+          <h2>Web, social &amp; dealership</h2>
           <div class="list">
             <div class="field"><label for="w">Website</label><input id="w" name="w" type="url" placeholder="acme.com"></div>
             <div class="two">
               <div class="field"><label for="li">LinkedIn username</label><input id="li" name="li" placeholder="janedoe"></div>
               <div class="field"><label for="ig">Instagram username</label><input id="ig" name="ig" placeholder="janedoe"></div>
             </div>
-            <div class="field"><label for="i">Photo link (optional)</label><input id="i" name="i" type="url" placeholder="https://…/me.jpg"></div>
+            <div class="field"><label for="td">Test drive booking link</label><input id="td" name="td" type="url" placeholder="https://…/test-drive"></div>
+            <div class="two">
+              <div class="field"><label for="i">Photo link</label><input id="i" name="i" type="url" placeholder="https://…/me.jpg"></div>
+              <div class="field"><label for="lg">Logo link</label><input id="lg" name="lg" type="url" placeholder="https://…/logo.png"></div>
+            </div>
           </div>
         </section>
 
@@ -411,6 +449,18 @@
           <button type="button" data-theme="auto">Auto</button>
           <button type="button" data-theme="light">Light</button>
           <button type="button" data-theme="dark">Dark</button>
+        </div>
+      </section>
+
+      <section class="group" id="updBox" hidden>
+        <h2>Updates</h2>
+        <div class="list">
+          <div class="pad updrow">
+            <span id="updText">Checking for updates…</span>
+            <button type="button" class="updbtn" id="updBtn" hidden>Update</button>
+          </div>
+          <label class="field check" style="border-top:1px solid var(--line)"><input type="checkbox" id="updAuto"><span><b>Install updates automatically</b>When you open the app and a new version is out</span></label>
+          <button class="rowbtn" id="updCheck" type="button">Check now</button>
         </div>
       </section>
 
@@ -461,22 +511,31 @@
 <script>
 (() => {
   // Fields of a card as sent to someone (l = the language it's in).
-  const KEYS = ["n","t","o","p","e","w","a","li","ig","b","i","c","l"];
+  // wa = WhatsApp on the phone number, td = test-drive link, h = opening hours, lg = logo link.
+  const KEYS = ["n","t","o","p","e","w","a","li","ig","b","i","c","l","wa","td","h","lg"];
   // Fields in the form. ts/bs/as are the Slovak job title, bio and address.
-  const FORM_KEYS = ["n","t","ts","o","p","e","w","a","as","li","ig","b","bs","i","c"];
+  const FORM_KEYS = ["n","t","ts","o","p","e","w","a","as","li","ig","b","bs","i","c","wa","td","h","hs","lg"];
   const LANG_KEY = "tapcard.lang";
   function lang() { let l = "sk"; try { l = localStorage.getItem(LANG_KEY) || "sk"; } catch {} return l === "en" ? "en" : "sk"; }
   // The card in one language: Slovak or English title, bio and address (falling back to the other).
   function forLang(f, l = lang()) {
     const pick = (en, sk) => l === "sk" ? (f[sk] || f[en]) : (f[en] || f[sk]);
-    return clean({ ...f, t: pick("t", "ts"), b: pick("b", "bs"), a: pick("a", "as"), l });
+    return clean({ ...f, t: pick("t", "ts"), b: pick("b", "bs"), a: pick("a", "as"), h: pick("h", "hs"), l });
   }
   // Words the person receiving the card sees.
   const WORDS = {
     en: { call: "Call", msg: "Message", email: "Email", web: "Website", phone: "Phone", addr: "Address",
-          save: "Save contact", own: "Make your own card", scan: "Scan with your phone camera to save my details", empty: "Start typing to see your card." },
+          save: "Save contact", own: "Make your own card", wa: "WhatsApp", nav: "Directions", hours: "Opening hours",
+          td: "Book a test drive", lead: "Leave me your contact", leadSub: "I'll get back to you.", yourName: "Your name",
+          yourPhone: "Your phone", yourEmail: "Your email (optional)", yourMsg: "Message (optional)", sendSms: "Send by SMS",
+          sendWa: "Send on WhatsApp", sendMail: "Send by email", leadHi: "Hello, here is my contact:", leadSubj: "My contact",
+          leadNeed: "Please add your name and phone or email.", scan: "Scan with your phone camera to save my details", empty: "Start typing to see your card." },
     sk: { call: "Volať", msg: "Správa", email: "E-mail", web: "Web", phone: "Telefón", addr: "Adresa",
-          save: "Uložiť kontakt", own: "Vytvorte si vlastnú vizitku", scan: "Naskenujte fotoaparátom a uložte si môj kontakt", empty: "Začnite písať a uvidíte svoju vizitku." },
+          save: "Uložiť kontakt", own: "Vytvorte si vlastnú vizitku", wa: "WhatsApp", nav: "Navigovať", hours: "Otváracie hodiny",
+          td: "Objednať testovaciu jazdu", lead: "Nechajte mi kontakt", leadSub: "Ozvem sa vám.", yourName: "Vaše meno",
+          yourPhone: "Váš telefón", yourEmail: "Váš e-mail (nepovinné)", yourMsg: "Správa (nepovinné)", sendSms: "Poslať SMS",
+          sendWa: "Poslať cez WhatsApp", sendMail: "Poslať e-mailom", leadHi: "Dobrý deň, posielam vám svoj kontakt:", leadSubj: "Môj kontakt",
+          leadNeed: "Doplňte prosím meno a telefón alebo e-mail.", scan: "Naskenujte fotoaparátom a uložte si môj kontakt", empty: "Začnite písať a uvidíte svoju vizitku." },
   };
   const W = (l) => WORDS[l] || WORDS.en;
   const DEFAULT_COLOR = "#1f6feb";
@@ -560,6 +619,25 @@
   const slug = (n) => (n || "contact").trim().replace(/[^\w]+/g, "-").replace(/^-|-$/g, "") || "contact";
 
   // ---------- vCard 3.0 (best compatibility with iPhone + Android) ----------
+  // Photos are put inside the contact as a small JPEG, so the saved contact shows it.
+  const photoCache = {};
+  const fold = (line) => { const out = [line.slice(0, 75)]; for (let i = 75; i < line.length; i += 74) out.push(" " + line.slice(i, i + 74)); return out; };
+  function loadPhoto(url) {
+    if (!url || url in photoCache) return Promise.resolve(photoCache[url]);
+    photoCache[url] = "";
+    return new Promise((done) => {
+      const img = new Image(); img.crossOrigin = "anonymous";
+      const t = setTimeout(() => done(""), 8000);
+      img.onload = () => { clearTimeout(t);
+        try { const size = 192, c = document.createElement("canvas"); c.width = c.height = size;
+          const k = Math.max(size / img.naturalWidth, size / img.naturalHeight), w = img.naturalWidth * k, h = img.naturalHeight * k;
+          c.getContext("2d").drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+          photoCache[url] = c.toDataURL("image/jpeg", 0.82).split(",")[1]; } catch { photoCache[url] = ""; }
+        done(photoCache[url]); };
+      img.onerror = () => { clearTimeout(t); done(""); };
+      img.src = url;
+    });
+  }
   function vcard(p) {
     const e = (s) => String(s).replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/([,;])/g, "\\$1");
     const name = (p.n || "").trim(); const parts = name.split(/\s+/);
@@ -573,13 +651,17 @@
     if (p.li) L.push(`URL;TYPE=LinkedIn:${e("https://www.linkedin.com/in/" + handle(p.li))}`);
     if (p.ig) L.push(`URL;TYPE=Instagram:${e("https://instagram.com/" + handle(p.ig))}`);
     if (p.a) L.push(`ADR;TYPE=WORK:;;${e(p.a)};;;;`);
-    if (p.i) L.push(`PHOTO;VALUE=URI:${e(p.i)}`);
+    const thumb = p.i && photoCache[p.i];
+    if (thumb) L.push(...fold(`PHOTO;ENCODING=b;TYPE=JPEG:${thumb}`));
+    else if (p.i) L.push(`PHOTO;VALUE=URI:${e(p.i)}`);
+    if (p.h) L.push(`X-OPENING-HOURS:${e(p.h)}`);
     if (p.b) L.push(`NOTE:${e(p.b)}`);
     L.push("END:VCARD");
     return L.join("\r\n") + "\r\n";
   }
-  function downloadVcf(p) {
+  async function downloadVcf(p) {
     if (native) { native.saveContact(JSON.stringify(p)); return; }
+    if (p.i) await loadPhoto(p.i);
     const blob = new Blob([vcard(p)], { type: "text/vcard;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob); a.download = slug(p.n) + ".vcf";
@@ -597,7 +679,7 @@
   const icon = (id) => `<svg class="i"><use href="#i-${id}"/></svg>`;
   const avatarHtml = (p) => `${p.i ? `<img src="${esc(p.i)}" alt="" onerror="this.remove()">` : ""}<span>${esc(initials(p.n || p.o))}</span>`;
   function hookAvatar(el) {
-    for (const img of el.querySelectorAll("img"))
+    for (const img of el.querySelectorAll(".mono img, .ava img"))
       img.addEventListener("load", () => { const s = img.nextElementSibling; if (s) s.remove(); });
   }
 
@@ -614,33 +696,70 @@
     const tel = p.p ? "tel:" + p.p.replace(/[^\d+]/g, "") : "";
     const li = p.li ? "https://www.linkedin.com/in/" + handle(p.li) : "";
     const ig = p.ig ? "https://instagram.com/" + handle(p.ig) : "";
-    if (p.p) { q("phone", w.call, tel); q("msg", w.msg, "sms:" + p.p.replace(/[^\d+]/g, "")); }
+    const digits = p.p ? p.p.replace(/[^\d+]/g, "") : "";
+    const waUrl = p.wa && digits ? "https://wa.me/" + digits.replace(/^\+/, "") : "";
+    const navUrl = p.a ? "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(p.a) : "";
+    if (p.p) q("phone", w.call, tel);
+    if (waUrl) q("wa", w.wa, waUrl); else if (p.p) q("msg", w.msg, "sms:" + digits);
     if (p.e) q("mail", w.email, "mailto:" + p.e);
+    if (navUrl) q("nav", w.nav, navUrl);
     if (li) q("in", "LinkedIn", li);
-    else if (p.w) q("globe", w.web, withHttp(p.w));
+    else if (p.w && !navUrl) q("globe", w.web, withHttp(p.w));
     if (p.p) row("phone", w.phone, p.p, tel);
     if (p.e) row("mail", w.email, p.e, "mailto:" + p.e);
     if (p.w) row("globe", w.web, p.w.replace(/^https?:\/\//, ""), withHttp(p.w));
     if (li) row("in", "LinkedIn", handle(p.li), li);
     if (ig) row("ig", "Instagram", "@" + handle(p.ig), ig);
-    if (p.a) row("pin", w.addr, p.a, "https://maps.google.com/?q=" + encodeURIComponent(p.a));
+    if (p.a) row("pin", w.addr, p.a, navUrl);
+    if (p.h) rows.push(`<li><span class="static"><span class="chip">${icon("clock")}</span><span><small>${w.hours}</small><span class="val">${esc(p.h)}</span></span></span></li>`);
+    const tdBtn = p.td ? `<a class="tdbtn" href="${esc(withHttp(p.td))}" target="_blank" rel="noopener">${icon("car")}${w.td}</a>` : "";
+    const leadForm = (p.p || p.e) ? `
+        <section class="lead">
+          <h4>${w.lead}</h4><p>${w.leadSub}</p>
+          <input class="ln" autocomplete="name" placeholder="${w.yourName}">
+          <input class="lp" type="tel" autocomplete="tel" placeholder="${w.yourPhone}">
+          <input class="le" type="email" autocomplete="email" placeholder="${w.yourEmail}">
+          <textarea class="lm" rows="2" placeholder="${w.yourMsg}"></textarea>
+          <p class="lerr" hidden>${w.leadNeed}</p>
+          <div class="lbtns">
+            ${waUrl ? `<button type="button" data-via="wa">${icon("wa")}${w.sendWa}</button>` : ""}
+            ${p.p ? `<button type="button" data-via="sms">${icon("msg")}${w.sendSms}</button>` : ""}
+            ${p.e ? `<button type="button" data-via="mail">${icon("mail")}${w.sendMail}</button>` : ""}
+          </div>
+        </section>` : "";
     const role = [p.t, p.o].filter(Boolean).join(" · ");
     // On light card colours, icons use a darker shade so they stay visible.
     const ink = on === "#ffffff" ? cc : `color-mix(in oklab, ${cc} 55%, black)`;
     el.innerHTML = `
       <article class="vcard${inline ? " inline" : ""}" style="--cc:${cc};--on:${on};--cc-ink:${ink}">
         <header class="vhead">
+          ${p.lg ? `<div class="vlogo"><img src="${esc(p.lg)}" alt="" onerror="this.parentNode.remove()"></div>` : ""}
           <div class="ava">${avatarHtml(p)}</div>
           <h3>${esc(p.n || p.o)}</h3>
           ${role ? `<p class="role">${esc(role)}</p>` : ""}
           ${p.b ? `<p class="bio">${esc(p.b)}</p>` : ""}
         </header>
-        ${quick.length ? `<nav class="quick" aria-label="Quick actions">${quick.join("")}</nav>` : ""}
+        ${quick.length ? `<nav class="quick" aria-label="Quick actions" style="grid-template-columns: repeat(${quick.length}, minmax(0, 72px))">${quick.join("")}</nav>` : ""}
         ${rows.length ? `<ul class="vrows">${rows.join("")}</ul>` : ""}
+        ${tdBtn}
+        ${leadForm}
         <div class="savebar"><button class="save" type="button">${icon("add")}${w.save}</button></div>
       </article>`;
-    hookAvatar(el);
+    for (const img of el.querySelectorAll(".ava img")) img.addEventListener("load", () => { const s = img.nextElementSibling; if (s) s.remove(); });
     el.querySelector(".save").addEventListener("click", () => downloadVcf(p));
+    // "Leave me your contact": sends the customer's details to the card owner by SMS, WhatsApp or email.
+    for (const b of el.querySelectorAll(".lead [data-via]")) b.addEventListener("click", () => {
+      const f = el.querySelector(".lead"), v = (c) => f.querySelector(c).value.trim();
+      const name = v(".ln"), phone = v(".lp"), email = v(".le"), msg = v(".lm");
+      if (!name || !(phone || email)) { f.querySelector(".lerr").hidden = false; return; }
+      f.querySelector(".lerr").hidden = true;
+      const text = [w.leadHi, name, phone, email].filter(Boolean).join("\n") + (msg ? "\n\n" + msg : "");
+      const to = b.dataset.via === "wa" ? waUrl + "?text=" + encodeURIComponent(text)
+        : b.dataset.via === "sms" ? "sms:" + digits + "?&body=" + encodeURIComponent(text)
+        : "mailto:" + p.e + "?subject=" + encodeURIComponent(w.leadSubj + ": " + name) + "&body=" + encodeURIComponent(text);
+      if (inline) return; // preview only
+      location.href = to;
+    });
   }
 
   // The wallet-style card at the top of the editor.
@@ -649,7 +768,7 @@
     const cc = safeColor(p.c), on = onColor(cc), has = p.n || p.o;
     el.innerHTML = `
       <div class="hero${has ? "" : " empty"}" style="--cc:${cc};--on:${on}">
-        <div class="row"><div class="mono">${avatarHtml(p)}</div><span class="brandmark">TAP CARD<svg class="i nfc"><use href="#i-nfc"/></svg></span></div>
+        <div class="row"><div class="mono">${avatarHtml(p)}</div><span class="brandmark">${p.lg ? `<img class="hlogo" src="${esc(p.lg)}" alt="" onerror="this.replaceWith(document.createTextNode('TAP CARD'))">` : "TAP CARD"}<svg class="i nfc"><use href="#i-nfc"/></svg></span></div>
         <div class="who">
           <p class="name">${esc(p.n || p.o || "Your name")}</p>
           <p class="role">${esc([p.t, p.o].filter(Boolean).join(" · ") || "Job title · Company")}</p>
@@ -675,11 +794,13 @@
   $("editor").hidden = false;
   const form = $("form");
   const STORE = "tapcard.profile";
-  const read = () => Object.fromEntries(FORM_KEYS.map(k => [k, form.elements[k].value]));
+  const fieldValue = (el) => el.type === "checkbox" ? (el.checked ? "1" : "") : el.value;
+  const read = () => Object.fromEntries(FORM_KEYS.map(k => [k, fieldValue(form.elements[k])]));
   // The card as it goes out right now, in the chosen language.
   const cur = () => forLang(read());
   try { const saved = JSON.parse(localStorage.getItem(STORE) || "null");
-    if (saved) FORM_KEYS.forEach(k => { if (saved[k] != null) form.elements[k].value = saved[k]; });
+    if (saved) FORM_KEYS.forEach(k => { if (saved[k] == null) return; const el = form.elements[k];
+      if (el.type === "checkbox") el.checked = saved[k] === "1"; else el.value = saved[k]; });
     if (saved && (saved.n || "").trim()) document.querySelector(".grid").classList.add("ready"); } catch {}
 
   if (location.protocol === "file:" && !native) $("hostNote").hidden = false;
@@ -694,6 +815,7 @@
   function update() {
     try { localStorage.setItem(STORE, JSON.stringify(read())); } catch {}
     const p = cur();
+    if (p.i && !(p.i in photoCache)) loadPhoto(p.i).then((d) => { if (d) update(); });
     for (const b of document.querySelectorAll(".langs button")) b.setAttribute("aria-pressed", String(b.dataset.l === p.l));
     const link = linkFor(p);
     $("link").textContent = link || "No web address yet, so the QR code holds your contact details directly.";
@@ -854,6 +976,41 @@
   // On Android, the website can't share by tapping phones: point to the app instead.
   const isAndroid = /android/i.test(navigator.userAgent);
   if (!native && isAndroid) $("appBanner").hidden = false;
+
+  // ---------- updates (Android app) ----------
+  const AUTO_KEY = "tapcard.autoUpdate";
+  const autoUpdate = () => { try { return localStorage.getItem(AUTO_KEY) !== "0"; } catch { return true; } };
+  let updAvailable = null, updAutoStarted = false;
+  window.tapcardOnUpdate = (json) => {
+    let u; try { u = JSON.parse(json); } catch { return; }
+    const t = $("updText"), b = $("updBtn"); b.hidden = true;
+    switch (u.state) {
+      case "current": t.textContent = "You have the latest version."; break;
+      case "offline": t.textContent = "Couldn't check for updates (no internet?)."; break;
+      case "available":
+        updAvailable = u.version; t.textContent = `Version ${u.version} is available.`; b.textContent = `Update to ${u.version}`; b.hidden = false;
+        if (autoUpdate() && !updAutoStarted) { updAutoStarted = true; native.installUpdate(); }
+        break;
+      case "downloading": t.textContent = `Downloading update… ${u.percent}%`; break;
+      case "installing": t.textContent = `Installing version ${u.version}…`; break;
+      case "needsPermission": t.textContent = "Allow Tap Card to install updates (switch it on in the screen that opened), then tap Update again."; b.hidden = !updAvailable; break;
+      case "error": t.textContent = "Update failed: " + (u.message || "unknown error"); b.hidden = !updAvailable; break;
+    }
+  };
+  if (native && native.checkForUpdate) {
+    $("updBox").hidden = false;
+    $("updAuto").checked = autoUpdate();
+    $("updAuto").addEventListener("change", () => { try { localStorage.setItem(AUTO_KEY, $("updAuto").checked ? "1" : "0"); } catch {} });
+    $("updBtn").addEventListener("click", () => { $("updText").textContent = "Starting update…"; native.installUpdate(); });
+    $("updCheck").addEventListener("click", () => { $("updText").textContent = "Checking for updates…"; native.checkForUpdate(); });
+    native.checkForUpdate();
+  }
+
+  // Opened from the Quick Settings tile or an app-icon shortcut.
+  window.tapcardStart = (what) => {
+    closeShow(); closeTap();
+    if (what === "qr") openShow(); else if (native && native.hceSupported()) openTap();
+  };
 
   // Tap settings only apply to the Android app.
   if (!native) { const ts = $("tapSettings"); ts.querySelector("h2").hidden = ts.querySelector(".list").hidden = true; }

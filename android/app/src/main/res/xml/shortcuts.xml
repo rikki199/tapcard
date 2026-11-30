@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="tap" android:enabled="true" android:icon="@drawable/ic_shortcut_tap"
+        android:shortcutShortLabel="@string/shortcut_tap">
+        <intent android:action="app.tapcard.TAP" android:targetPackage="app.tapcard" android:targetClass="app.tapcard.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="qr" android:enabled="true" android:icon="@drawable/ic_shortcut_qr"
+        android:shortcutShortLabel="@string/shortcut_qr">
+        <intent android:action="app.tapcard.QR" android:targetPackage="app.tapcard" android:targetClass="app.tapcard.MainActivity" />
+    </shortcut>
+</shortcuts>
