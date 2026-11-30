@@ -24,6 +24,7 @@ import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import android.widget.Toast
 import app.tapcard.nfc.Ndef
 import org.json.JSONObject
@@ -35,6 +36,8 @@ import org.json.JSONObject
 class MainActivity : Activity() {
 
     private lateinit var web: WebView
+    /** Holds the page; padded so the page never sits under the status bar, navigation bar or keyboard. */
+    private lateinit var root: FrameLayout
     private val nfc: NfcAdapter? by lazy { NfcAdapter.getDefaultAdapter(this) }
     private var tapMode = false
     private var pageReady = false
@@ -63,14 +66,21 @@ class MainActivity : Activity() {
             }
         }
         // Android 15 draws apps edge to edge: keep content clear of the status bar, nav bar and keyboard.
-        web.setOnApplyWindowInsetsListener { v, insets ->
-            if (Build.VERSION.SDK_INT >= 30) {
-                val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.ime())
+        // The page sits inside a frame that leaves room for the system bars and the keyboard.
+        // (Padding the WebView itself is not enough: elements pinned to the bottom of the page,
+        // like the tab bar, would still be drawn under the navigation buttons.)
+        root = FrameLayout(this)
+        root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        if (Build.VERSION.SDK_INT >= 30) {
+            // Draw behind the bars on every version from Android 11 (Android 15 does this anyway) and pad once, here.
+            @Suppress("DEPRECATION") window.setDecorFitsSystemWindows(false)
+            root.setOnApplyWindowInsetsListener { v, insets ->
+                val i = insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
                 v.setPadding(i.left, i.top, i.right, i.bottom)
+                WindowInsets.CONSUMED
             }
-            insets
         }
-        setContentView(web)
+        setContentView(root)
         rememberStart(intent)
         if (savedInstanceState != null) web.restoreState(savedInstanceState)
         else web.loadUrl("file:///android_asset/index.html")
@@ -240,6 +250,7 @@ class MainActivity : Activity() {
         fun setSystemBars(color: String, dark: Boolean) = runOnUiThread {
             val c = runCatching { Color.parseColor(color) }.getOrNull() ?: return@runOnUiThread
             window.decorView.setBackgroundColor(c)
+            root.setBackgroundColor(c) // shows behind the status and navigation bars
             web.setBackgroundColor(c)
             @Suppress("DEPRECATION")
             run { window.statusBarColor = c; window.navigationBarColor = c }
