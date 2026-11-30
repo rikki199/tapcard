@@ -125,6 +125,12 @@
   .bigtap { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 84px; padding: 16px 20px; border: 0; border-radius: 24px;
     background: var(--text); color: var(--bg); text-align: left; box-shadow: 0 18px 34px -18px rgba(0,0,0,.55); transition: transform .15s ease; }
   .bigtap:active { transform: scale(.98); }
+  /* Phones that may not be able to send by tap (e.g. Xiaomi) until a tap has worked once:
+     Show QR is the main button, Tap phones stays available but quieter. */
+  .tapunsure .tiles { order: 4; }
+  .tapunsure .bigtap { order: 5; min-height: 72px; background: var(--surface); color: var(--text); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .tapunsure .bigtap .bt-ic { background: var(--surface-2); }
+  .tapunsure .status { order: 6; }
   .bigtap .bt-ic { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none;
     background: color-mix(in oklab, var(--bg) 16%, transparent); }
   .bigtap .bt-ic svg.i { width: 28px; height: 28px; }
@@ -388,7 +394,7 @@
       </div>
       <button class="bigtap" id="tapBtn" type="button" hidden>
         <span class="bt-ic"><svg class="i"><use href="#i-nfc"/></svg></span>
-        <span class="bt-tx"><b>Tap phones</b><small>Hold your phone back to back with theirs</small></span>
+        <span class="bt-tx"><b>Tap phones</b><small id="tapSub">Hold your phone back to back with theirs</small></span>
       </button>
       <div class="tiles">
         <button class="tile" id="showBtn" type="button"><svg class="i"><use href="#i-qr"/></svg>Show QR</button>
@@ -1045,6 +1051,25 @@
     native?.exitTapMode();
   }
 
+  // ---------- does tapping work on this phone? ----------
+  // Some phones (many Xiaomi) can't send by tap. Until a tap has worked once on such a phone, Show QR is the
+  // main button and Tap phones is quieter. A successful tap is remembered (and backed up).
+  const TAPOK_KEY = "tapcard.tapWorked";
+  const tapProven = () => { try { return localStorage.getItem(TAPOK_KEY) === "1"; } catch { return false; } };
+  const unsureBrand = () => { try { return /xiaomi|redmi|poco/.test(String(native.manufacturer ? native.manufacturer() : "").toLowerCase()); } catch { return false; } };
+  function paintTapButtons() {
+    const canTap = !!native && native.hceSupported();
+    const unsure = canTap && unsureBrand() && !tapProven();
+    $("paneShare").classList.toggle("tapunsure", unsure);
+    $("showBtn").classList.toggle("primary", unsure || !canTap);
+    $("tapSub").textContent = unsure ? "May not work on this phone: try it, or use Show QR" : "Hold your phone back to back with theirs";
+  }
+  function markTapWorks() {
+    if (tapProven()) return;
+    try { localStorage.setItem(TAPOK_KEY, "1"); } catch {}
+    backupAll(); paintTapButtons();
+  }
+
   // Live status on the tap screen: what a tap sends, and how far the last tap got.
   let tapOpenedAt = 0, tapTimer = 0;
   function showTapStatus() {
@@ -1056,7 +1081,7 @@
     const mark = (v) => v === true ? "✓" : v === false ? "✗" : "?";
     $("tapChecks").textContent = `Checks: NFC on ${mark(st.nfcOn)} · taps go to Tap Card ${mark(st.routed)} · service started: ${st.serviceStarts ?? "?"} · commands received: ${st.commands ?? "?"}`;
     // Xiaomi blocks background starts unless Autostart is on, so the tag service never runs.
-    $("xiaomiNote").hidden = !(/xiaomi|redmi|poco/.test(st.maker || "") && !st.commands);
+    $("xiaomiNote").hidden = tapProven() || !(/xiaomi|redmi|poco/.test(st.maker || "") && !st.commands);
     if (!st.nfcOn) return say("NFC is off on this phone. Turn it on in Settings.", "warn");
     if (st.routed === false) return say("Another app on this phone answers NFC tag reads, so taps don't reach Tap Card.", "warn");
     if (st.kind === "none") return say("No card saved yet. Press Done and fill in your details.", "warn");
@@ -1065,7 +1090,7 @@
       "contact+link": "Ready: a tap shows your contact on their phone, ready to save.",
     }[st.kind] || "Ready: a tap sends your contact (Android phones only).");
     switch (st.stage) {
-      case "MESSAGE_READ": return say(st.kind === "contact"
+      case "MESSAGE_READ": markTapWorks(); return say(st.kind === "contact"
         ? "✓ Their phone read your contact. (iPhones ignore contacts: add your web address to reach them.)"
         : "✓ Their phone read your card.", "ok");
       case "NDEF_SELECTED": return say("Their phone started reading but the phones moved apart. Hold them still for 2 seconds.", "warn");
@@ -1099,7 +1124,7 @@
     if (ver) { $("tapVer").textContent = "Tap Card " + ver; $("appVer").textContent = "Tap Card for Android " + ver; $("appVer").hidden = false; }
     if (native.hceSupported()) {
       $("tapBtn").hidden = false;
-      $("showBtn").classList.remove("primary");
+      paintTapButtons();
       $("tapBtn").addEventListener("click", openTap);
       $("nfcNote").textContent = "Tap phones: hold the back of your phone against theirs. iPhones (XS and newer) and Android phones with NFC on can read it.";
     } else {

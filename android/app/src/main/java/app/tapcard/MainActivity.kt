@@ -325,6 +325,10 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun loadBackup(): String = getSharedPreferences("tapcard", MODE_PRIVATE).getString("pageBackup", "") ?: ""
 
+        /** Phone maker in lower case ("samsung", "xiaomi"…), used to warn about phones known not to send by tap. */
+        @JavascriptInterface
+        fun manufacturer(): String = Build.MANUFACTURER.lowercase()
+
         @JavascriptInterface
         fun appVersion(): String =
             runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
