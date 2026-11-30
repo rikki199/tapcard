@@ -185,6 +185,8 @@
   .status:empty { display: none; }
   .note { font-size: 13px; color: var(--muted); margin: 10px 6px 0; }
   .pad { padding: 14px 16px; }
+  .pad .flabel { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+  .fixedval { font-size: 17px; color: var(--text); overflow-wrap: anywhere; user-select: text; }
   .pad > label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
 
   /* Tap-mode choice */
@@ -489,8 +491,8 @@
             <label><input type="radio" name="tapmode" value="link"> <span><b>Open my card page</b>In their browser. Works the same on iPhones and Android phones.</span></label>
           </fieldset>
           <div id="pubBox" class="pad" hidden style="border-top:1px solid var(--line)">
-            <label for="pub">Tap Card web address</label>
-            <input id="pub" type="url" inputmode="url" placeholder="yourname.github.io/tapcard">
+            <span class="flabel">Card website (fixed)</span>
+            <div class="fixedval" id="pubFixed"></div>
           </div>
         </div>
         <p class="note" id="appVer" hidden></p>
@@ -644,12 +646,11 @@
     if (!m) return null;
     try { const o = JSON.parse(b64url.dec(m[1])); return o && typeof o === "object" ? o : null; } catch { return null; }
   }
-  // The address of the card website. In the Android app the page runs from the phone itself,
-  // so the person sets where the site is hosted; until then there is no shareable link.
-  const PUB_KEY = "tapcard.publicUrl";
+  // The address of the card website. In the Android app the page runs from the phone itself, so the
+  // app supplies it: it is fixed in the build (default_web_address) and cannot be changed or cleared.
   function publicBase() {
     if (native) {
-      let u = ""; try { u = (localStorage.getItem(PUB_KEY) || "").trim(); } catch {}
+      let u = ""; try { u = (native.defaultWebAddress ? native.defaultWebAddress() : "").trim(); } catch {}
       if (!u) return null;
       u = (/^https?:\/\//i.test(u) ? u : "https://" + u).split("#")[0];
       // "site.io/tapcard" -> "site.io/tapcard/": avoids a redirect on every tap
@@ -1036,15 +1037,11 @@
       r.checked = r.value === tapMode();
       r.addEventListener("change", () => { try { localStorage.setItem(MODE_KEY, r.value); } catch {} update(); });
     }
-    // Fill in this build's website the first time, so taps send a link that iPhones open too.
-    let savedPub = null; try { savedPub = localStorage.getItem(PUB_KEY); } catch {}
-    if (savedPub == null && native.defaultWebAddress) {
-      savedPub = native.defaultWebAddress(); try { localStorage.setItem(PUB_KEY, savedPub); } catch {}
-    }
-    $("pub").value = savedPub || "";
+    // Show the fixed card website (read-only); an address saved by older versions is no longer used.
+    $("pubFixed").textContent = (publicBase() || "").replace(/^https:\/\//, "");
+    try { localStorage.removeItem("tapcard.publicUrl"); } catch {}
     const ver = native.appVersion ? native.appVersion() : "";
     if (ver) { $("tapVer").textContent = "Tap Card " + ver; $("appVer").textContent = "Tap Card for Android " + ver; $("appVer").hidden = false; }
-    $("pub").addEventListener("input", () => { try { localStorage.setItem(PUB_KEY, $("pub").value); } catch {} update(); });
     if (native.hceSupported()) {
       $("tapBtn").hidden = false;
       $("showBtn").classList.remove("primary");
