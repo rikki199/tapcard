@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Tap Card">
+<meta name="apple-mobile-web-app-title" content="Tap Card Web">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root {
@@ -42,6 +42,8 @@
       color-scheme: dark;
   } }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { max-width: 100%; overflow-x: hidden; }
+  @supports (overflow: clip) { html, body { overflow-x: clip; } }
   body { margin: 0; background: var(--bg); color: var(--text);
     font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
   svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
@@ -50,13 +52,14 @@
   :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
   /* ---------- Editor layout ---------- */
-  .wrap { max-width: 1080px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom)); }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: max(20px, env(safe-area-inset-top)) clamp(12px, 4vw, 16px) calc(48px + env(safe-area-inset-bottom)); }
   .top { display: flex; align-items: center; justify-content: space-between; margin: 4px 2px 18px; }
-  h1 { font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -.03em; margin: 0; }
+  h1 { font-size: clamp(24px, 8vw, 30px); line-height: 1.1; font-weight: 800; letter-spacing: -.03em; margin: 0; }
   .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
-  .grid { display: grid; gap: 28px; grid-template-columns: 1fr; }
-  @media (min-width: 900px) { .grid { grid-template-columns: 420px 1fr; align-items: start; } .sticky { position: sticky; top: 20px; } }
-  .stack { display: grid; gap: 16px; align-content: start; }
+  .grid { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .grid { grid-template-columns: 420px minmax(0, 1fr); align-items: start; } .sticky { position: sticky; top: 20px; } }
+  .stack { display: grid; gap: 16px; align-content: start; grid-template-columns: minmax(0, 1fr); }
+  .grid > *, .stack > *, .list, .field, .two > * { min-width: 0; }
 
   /* Wallet-style hero card */
   .hero { --cc: #3b5bfd; --on: #fff; position: relative; overflow: hidden; aspect-ratio: 1.586; border-radius: 26px;
@@ -78,7 +81,11 @@
   .hero .mono img { width: 100%; height: 100%; object-fit: cover; }
   .hero .nfc { opacity: .85; width: 30px; height: 30px; }
   .hero .who { position: relative; z-index: 1; }
-  .hero .name { font-size: clamp(22px, 6.2vw, 28px); font-weight: 780; letter-spacing: -.02em; line-height: 1.1; margin: 0;
+  .hero { width: 100%; padding: clamp(14px, 5vw, 22px); }
+  .hero .row, .hero .who { min-width: 0; }
+  .hero .mono { width: clamp(40px, 12vw, 52px); height: clamp(40px, 12vw, 52px); font-size: clamp(15px, 4.4vw, 19px); }
+  .hero .brandmark { font-size: clamp(9px, 2.6vw, 11px); white-space: nowrap; }
+  .hero .name { font-size: clamp(19px, 6.2vw, 28px); font-weight: 780; letter-spacing: -.02em; line-height: 1.1; margin: 0;
     overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hero .role { margin: 4px 0 0; font-size: 14px; opacity: .82; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .hero .brandmark { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .14em; }
@@ -86,15 +93,17 @@
   .hero.empty .name { opacity: .6; }
 
   /* Customer language switch */
-  .langs, .themes { display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
+  .langs, .themes { flex-wrap: wrap; display: flex; align-items: center; gap: 6px; padding: 5px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
   .themes { box-shadow: none; }
   .langs span, .themes span { font-size: 12.5px; font-weight: 650; color: var(--muted); padding: 0 8px 0 10px; white-space: nowrap; }
   .langs button, .themes button { flex: 1; border: 0; border-radius: 999px; padding: 10px 8px; font-weight: 700; font-size: 14.5px; background: transparent; color: var(--muted); transition: background .2s, color .2s; white-space: nowrap; }
   .langs button[aria-pressed="true"], .themes button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
-  @media (max-width: 370px) { .langs span { display: none; } }
+  .langs button, .themes button { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 460px) { .langs { border-radius: 22px; } .langs span { flex-basis: 100%; text-align: center; padding: 4px 0 0; } }
 
   /* Big action tiles */
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr)); gap: 10px; }
+  .tile { min-width: 0; text-align: center; overflow-wrap: anywhere; }
   .tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 84px;
     border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface); box-shadow: var(--shadow);
     font-size: 14px; font-weight: 650; padding: 12px 8px; transition: transform .15s ease; }
@@ -115,7 +124,7 @@
   .two { display: grid; grid-template-columns: 1fr 1fr; }
   .two > .field + .field { border-left: 1px solid var(--line); }
   .two + .field, .two + .two, .field + .two { border-top: 1px solid var(--line); }
-  @media (max-width: 380px) { .two { grid-template-columns: 1fr; } .two > .field + .field { border-left: 0; border-top: 1px solid var(--line); } }
+  @media (max-width: 400px) { .two { grid-template-columns: minmax(0, 1fr); } .two > .field + .field { border-left: 0; border-top: 1px solid var(--line); } }
   .colors { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 6px; }
   .sw { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--surface); box-shadow: 0 0 0 1px var(--line); padding: 0; }
   .sw[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--text); }
@@ -127,14 +136,15 @@
   .field input[type=color]::-webkit-color-swatch { border: 0; border-radius: 50%; }
 
   /* Share card */
-  .share { padding: 16px; display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+  .share { padding: 16px; display: grid; grid-template-columns: clamp(84px, 28vw, 112px) minmax(0, 1fr); gap: 16px; align-items: center; }
+  @media (max-width: 330px) { .share { grid-template-columns: minmax(0, 1fr); justify-items: center; } .share .qr { width: 140px; } }
   .qr { background: #fff; border-radius: 14px; padding: 8px; aspect-ratio: 1; display: grid; place-items: center; }
   .qr svg { width: 100%; height: auto; display: block; }
   .link { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; color: var(--muted); word-break: break-all;
     display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   .meter { font-size: 12.5px; margin-top: 6px; font-weight: 600; }
   .meter.ok { color: var(--ok); } .meter.warn { color: var(--warn); }
-  .rowbtn { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border: 0; border-top: 1px solid var(--line);
+  .rowbtn { min-width: 0; overflow-wrap: anywhere; display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 14px 16px; border: 0; border-top: 1px solid var(--line);
     background: transparent; font-size: 16px; font-weight: 550; }
   .rowbtn:first-child { border-top: 0; }
   .rowbtn::after { content: "›"; margin-left: auto; color: var(--muted); font-size: 22px; line-height: 1; }
@@ -153,8 +163,17 @@
   .modes label:has(input:checked) { background: var(--surface-2); box-shadow: inset 0 0 0 1.5px var(--brand); }
   .modes input { margin-top: 3px; accent-color: var(--brand); width: 18px; height: 18px; flex: none; }
 
+  /* "Get the app" notice on the website (Android) */
+  .appbanner { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin: 0 0 18px; padding: 14px 16px;
+    border-radius: var(--r-md); background: var(--text); color: var(--bg); text-decoration: none; box-shadow: var(--shadow); }
+  .appbanner .ab-ic { width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; flex: none;
+    background: color-mix(in oklab, var(--bg) 18%, transparent); }
+  .appbanner .ab-tx { flex: 1 1 180px; min-width: 0; font-size: 13.5px; opacity: .85; }
+  .appbanner .ab-tx b { display: block; font-size: 15.5px; opacity: 1; margin-bottom: 2px; }
+  .appbanner .ab-go { margin-left: auto; padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 14.5px; background: var(--bg); color: var(--text); white-space: nowrap; }
+
   /* Install banner */
-  .install { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line);
+  .install { flex-wrap: wrap; display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line);
     border-radius: var(--r-md); padding: 12px 14px; margin: 0 0 18px; box-shadow: var(--shadow); }
   .install img { width: 40px; height: 40px; border-radius: 10px; flex: none; }
   .install p { margin: 0; flex: 1; font-size: 14px; }
@@ -270,6 +289,12 @@
       <p class="sub">Your business card, one tap away.</p>
     </div>
   </header>
+
+  <a class="appbanner" id="appBanner" hidden href="https://github.com/rikki199/tapcard/releases/latest/download/tapcard.apk">
+    <span class="ab-ic"><svg class="i"><use href="#i-nfc"/></svg></span>
+    <span class="ab-tx"><b>Tap phones works only in the app</b>This is the Tap Card website. To share your card by tapping phones, install the Tap Card app for Android.</span>
+    <span class="ab-go">Get the app</span>
+  </a>
 
   <div class="install" id="install" hidden>
     <img src="icons/icon-192.png" alt="">
@@ -826,6 +851,10 @@
     update();
   }
 
+  // On Android, the website can't share by tapping phones: point to the app instead.
+  const isAndroid = /android/i.test(navigator.userAgent);
+  if (!native && isAndroid) $("appBanner").hidden = false;
+
   // Tap settings only apply to the Android app.
   if (!native) { const ts = $("tapSettings"); ts.querySelector("h2").hidden = ts.querySelector(".list").hidden = true; }
 
@@ -845,7 +874,7 @@
   let dismissed = false; try { dismissed = localStorage.getItem("tapcard.installDismissed") === "1"; } catch {}
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   let deferredPrompt = null;
-  if (!standalone && !dismissed && !native) {
+  if (!standalone && !dismissed && !native && !isAndroid) {
     window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; $("install").hidden = false; });
     if (isIOS) {
       $("installText").textContent = "Install Tap Card: tap the Share button in Safari, then “Add to Home Screen”.";
