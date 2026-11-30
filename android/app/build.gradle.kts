@@ -11,8 +11,8 @@ android {
         applicationId = "app.tapcard"
         minSdk = 24
         targetSdk = 35
-        versionCode = 15
-        versionName = "2.1.2"
+        versionCode = 16
+        versionName = "2.1.3"
     }
 
     // Sign with the app's own permanent key when it's available, so new versions install as

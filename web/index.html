@@ -215,7 +215,10 @@
   /* ---------- Received card (and its preview) ---------- */
   body.is-viewer { background: var(--bg); }
   .viewer { max-width: 480px; margin: 0 auto; padding: 0 0 calc(110px + env(safe-area-inset-bottom)); }
-  .vcard { --cc: #3b5bfd; --on: #fff; }
+  .vcard { --cc: #3b5bfd; --on: #fff; --cc-ink: var(--cc-ink-l); --cc-btn: var(--cc-btn-l); --on-btn: var(--on-btn-l); }
+  :root[data-theme="dark"] .vcard { --cc-ink: var(--cc-ink-d); --cc-btn: var(--cc-btn-d); --on-btn: var(--on-btn-d); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme]) .vcard { --cc-ink: var(--cc-ink-d); --cc-btn: var(--cc-btn-d); --on-btn: var(--on-btn-d); } }
+  :root[data-theme="dark"] .vhead { box-shadow: inset 0 -1px 0 rgba(255,255,255,.08); }
   .vcard > header, .vcard > nav, .vcard > ul { animation: rise .5s cubic-bezier(.2,.8,.2,1) backwards; }
   .vcard > nav { animation-delay: .06s; } .vcard > ul { animation-delay: .12s; }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
@@ -248,7 +251,7 @@
   .savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
     background: linear-gradient(transparent, var(--bg) 35%); }
   .savebar .save { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; max-width: 448px; margin: 0 auto;
-    border: 0; border-radius: 999px; padding: 16px; font-size: 17px; font-weight: 700; background: var(--cc); color: var(--on);
+    border: 0; border-radius: 999px; padding: 16px; font-size: 17px; font-weight: 700; background: var(--cc-btn, var(--cc)); color: var(--on-btn, var(--on));
     box-shadow: 0 16px 30px -14px color-mix(in oklab, var(--cc) 80%, transparent); }
   .savebar .save:active { transform: scale(.985); }
   .vcard.inline { border-radius: var(--r-lg); overflow: hidden; border: 1px solid var(--line); background: var(--bg); padding-bottom: 4px; }
@@ -273,7 +276,7 @@
   .lead .lerr { margin: 0; color: var(--warn); font-size: 13.5px; font-weight: 600; }
   .lbtns { display: grid; gap: 8px; }
   .lbtns button { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 13px; border-radius: 999px; border: 0; font-weight: 700; font-size: 15px;
-    background: var(--cc); color: var(--on); }
+    background: var(--cc-btn, var(--cc)); color: var(--on-btn, var(--on)); }
   .lbtns button + button { background: var(--surface-2); color: var(--text); }
   .updrow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 600; }
   .updrow span { flex: 1 1 160px; }
@@ -721,6 +724,12 @@
   }
 
   // ---------- card rendering (shared by viewer + preview) ----------
+  // Relative luminance of a colour, 0 (black) to 1 (white).
+  function lum(hex) {
+    const v = safeColor(hex).slice(1).match(/../g).map(h => parseInt(h, 16) / 255)
+      .map(c => c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2];
+  }
   // Text colour that stays readable on the card colour (light cards get dark text).
   function onColor(hex) {
     const v = safeColor(hex).slice(1).match(/../g).map(h => parseInt(h, 16) / 255)
@@ -781,10 +790,17 @@
           </div>
         </section>` : "";
     const role = [p.t, p.o].filter(Boolean).join(" · ");
-    // On light card colours, icons use a darker shade so they stay visible.
-    const ink = on === "#ffffff" ? cc : `color-mix(in oklab, ${cc} 55%, black)`;
+    // Icons and outlines in the card colour must stay visible on the page:
+    // light mode: light card colours get a darker shade; dark mode: dark card colours get a lighter one.
+    const L = lum(cc);
+    const ink = L > 0.55 ? `color-mix(in oklab, ${cc} 30%, black)` : L > 0.2 ? `color-mix(in oklab, ${cc} 62%, black)` : cc;
+    const inkDark = L < 0.25 ? `color-mix(in oklab, ${cc} 22%, white)` : `color-mix(in oklab, ${cc} 80%, white)`;
+    // Buttons filled with a very dark card colour would vanish on a dark page: make them light instead.
+    // (Contrast with the dark page drops below 3:1 when luminance is under ~0.11.)
+    const btnDark = L < 0.03 ? "#f1f2f6" : L < 0.11 ? `color-mix(in oklab, ${cc} 62%, white)` : cc;
+    const onBtnDark = L < 0.11 ? "#0e1016" : on;
     el.innerHTML = `
-      <article class="vcard${inline ? " inline" : ""}" style="--cc:${cc};--on:${on};--cc-ink:${ink}">
+      <article class="vcard${inline ? " inline" : ""}" style="--cc:${cc};--on:${on};--cc-ink-l:${ink};--cc-ink-d:${inkDark};--cc-btn-l:${L > 0.55 ? `color-mix(in oklab, ${cc} 25%, black)` : L > 0.22 ? `color-mix(in oklab, ${cc} 70%, black)` : cc};--on-btn-l:${L > 0.22 ? "#ffffff" : on};--cc-btn-d:${btnDark};--on-btn-d:${onBtnDark}">
         <header class="vhead">
           ${p.lg ? `<div class="vlogo"><img src="${esc(p.lg)}" alt="" onerror="this.parentNode.remove()"></div>` : ""}
           <div class="ava">${avatarHtml(p)}</div>
