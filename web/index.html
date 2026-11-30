@@ -226,7 +226,7 @@
   .vlogo { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 6px 14px; margin: 0 auto 16px;
     border-radius: 12px; background: #fff; box-shadow: 0 8px 20px -12px rgba(0,0,0,.5); }
   .vlogo img { height: 26px; width: auto; max-width: 160px; display: block; }
-  .hero .hlogo { height: 18px; width: auto; max-width: 90px; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
+  .hero .hlogo { height: 16px; width: auto; max-width: 90px; }
   .tdbtn { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 16px 16px 0; padding: 15px; border-radius: 18px;
     background: var(--surface); border: 1.5px solid var(--cc-ink, var(--text)); color: var(--cc-ink, var(--text)); font-weight: 700; font-size: 16px; text-decoration: none; }
   .lead { margin: 16px 16px 0; padding: 16px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); display: grid; gap: 10px; }
@@ -768,7 +768,7 @@
     const cc = safeColor(p.c), on = onColor(cc), has = p.n || p.o;
     el.innerHTML = `
       <div class="hero${has ? "" : " empty"}" style="--cc:${cc};--on:${on}">
-        <div class="row"><div class="mono">${avatarHtml(p)}</div><span class="brandmark">${p.lg ? `<img class="hlogo" src="${esc(p.lg)}" alt="" onerror="this.replaceWith(document.createTextNode('TAP CARD'))">` : "TAP CARD"}<svg class="i nfc"><use href="#i-nfc"/></svg></span></div>
+        <div class="row"><div class="mono">${avatarHtml(p)}</div><span class="brandmark">${p.lg ? `<img class="hlogo" style="filter: ${on === "#ffffff" ? "brightness(0) invert(1)" : "brightness(0)"}" src="${esc(p.lg)}" alt="" onerror="this.replaceWith(document.createTextNode('TAP CARD'))">` : "TAP CARD"}<svg class="i nfc"><use href="#i-nfc"/></svg></span></div>
         <div class="who">
           <p class="name">${esc(p.n || p.o || "Your name")}</p>
           <p class="role">${esc([p.t, p.o].filter(Boolean).join(" · ") || "Job title · Company")}</p>
